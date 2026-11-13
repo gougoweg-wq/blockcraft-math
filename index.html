@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BlockCraft Math</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/games/rts-student-shell.css">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:"Press Start 2P",monospace;color:#fff}
 canvas{display:block}
@@ -352,7 +353,7 @@ function updCraft(){$('c_tnt').disabled=!(inv.coal>=4&&inv.log>=2&&inv.iron>=1);
 $('c_tnt').onclick=()=>{inv.coal-=4;inv.log-=2;inv.iron-=1;inv.tnt++;inv.tntMade++;sfx.pop();toast('Скрафчен TNT!');updCraft();hud()};
 $('c_pick').onclick=()=>{inv.diamond-=3;inv.log-=2;inv.pick=true;sfx.win();toast('Алмазная кирка готова!');updCraft();hud()};
 $('c_close').onclick=toggleCraft;
-function winGame(){if(won)return;won=true;inv.chest=true;sfx.win();const s=Math.round((performance.now()-t0)/1000);
+function winGame(){if(won)return;won=true;inv.chest=true;sfx.win();const s=Math.round((performance.now()-t0)/1000);try{window.__rtsComplete&&window.__rtsComplete({score:s})}catch(e){}
   for(let i=0;i<6;i++)setTimeout(()=>{fire(CX+.5,BASE+1.5,CZ+.5,18)},i*200);
   uiOpen=true;if(document.exitPointerLock)document.exitPointerLock();
   $('wintext').textContent=`Ты прошёл крепость за ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}! В сундуке: 64 алмаза, золотое яблоко и зачарованный меч. Добыто ресурсов: брёвна ${inv.logT}, уголь ${inv.coalT}, железо ${inv.ironT}, алмазы ${inv.diamondT}.`;
@@ -383,5 +384,7 @@ requestAnimationFrame(loop);
 window.__mc={P,get inv(){return inv},give(){Object.assign(inv,{log:20,coal:20,iron:10,diamond:10,tnt:5});hud()},tp(x,y,z,yaw,pitch){Object.assign(P,{x,y,z,yaw,pitch:pitch||0,vy:0})},explode,ray,Q,world:()=>world,startGame};
 })();
 </script>
+<script src="/games/rts-student-shell.js"></script>
+<script src="/games/rts-embed.js" data-game="blockcraft-math"></script>
 </body>
 </html>
