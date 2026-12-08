@@ -36,8 +36,10 @@ function solve(q) {
   let m;
   if ((m = q.match(/^(?:Сократи|Simplify): (\d+)\/(\d+)$/))) return norm([+m[1], +m[2]]);
   if ((m = q.match(/^(\d+)% (?:от|of) (\d+)$/))) return norm([+m[1] * +m[2], 100]);
-  if ((m = q.match(/^(?:Сколько процентов составляет|What percent of) (\d+) (?:от|is) (\d+)\?$/))) return norm([+m[1] * 100, +m[2]]);
-  if ((m = q.match(/^(?:Цена|Price) (\d+), (?:скидка|discount) (\d+)%\. /))) return norm([+m[1] * (100 - +m[2]), 100]);
+  if ((m = q.match(/^Сколько процентов составляет (\d+) от (\d+)\?$/))) return norm([+m[1] * 100, +m[2]]);
+  if ((m = q.match(/^What percent of (\d+) is (\d+)\?$/))) return norm([+m[2] * 100, +m[1]]);
+  if ((m = q.match(/^Цена (\d+), скидка (\d+)%\. /))) return norm([+m[1] * (100 - +m[2]), 100]);
+  if ((m = q.match(/^It costs (\d+), now (\d+)% off\. /))) return norm([+m[1] * (100 - +m[2]), 100]);
   if (q.includes('=')) { // linear equation in x: f(x) = lhs - rhs
     const [l, r] = q.split('=');
     const f = x => { const a = evalExpr(l, x), b = evalExpr(r, x); return norm([a[0] * b[1] - b[0] * a[1], a[1] * b[1]]); };

@@ -12,26 +12,35 @@
   var val = function (s) { s = String(s); if (s.indexOf('/') >= 0) { var p = s.split('/'); return +p[0] / +p[1]; } return +s; };
   var MIN = '−', MUL = '×', DIV = '÷', DOT = '·';
   var T = {
-    ru: { simp: 'Сократи', of: 'от', what: 'Сколько процентов составляет', from: 'от', price: 'Цена', sale: 'скидка', newp: 'Новая цена?',
+    ru: { simp: 'Сократи', of: 'от', whatQ: function (a, y) { return 'Сколько процентов составляет ' + a + ' от ' + y + '?'; }, saleQ: function (y, p) { return 'Цена ' + y + ', скидка ' + p + '%. Новая цена?'; },
       same: 'знаменатель тот же', common: 'общий знаменатель', divBy: 'делим на', order: 'сначала', then: 'потом', check: 'проверка',
       pct1: '1% это', move: 'переносим', both: 'делим обе части на', open: 'раскрываем скобки' },
-    en: { simp: 'Simplify', of: 'of', what: 'What percent of', from: 'is', price: 'Price', sale: 'discount', newp: 'New price?',
+    en: { simp: 'Simplify', of: 'of', whatQ: function (a, y) { return 'What percent of ' + y + ' is ' + a + '?'; }, saleQ: function (y, p) { return 'It costs ' + y + ', now ' + p + '% off. New price?'; },
       same: 'same denominator', common: 'common denominator', divBy: 'divide by', order: 'first', then: 'then', check: 'check',
       pct1: '1% is', move: 'move', both: 'divide both sides by', open: 'expand brackets' }
   };
 
-  // distractors: unique, positive, numerically different from the answer
-  function finish(o, cands, lang) {
-    var a = o.a, av = val(a), seen = {}, out = [a]; seen[a] = 1;
-    function ok(c) { c = String(c); if (seen[c]) return false; var v = val(c); if (!isFinite(v) || v <= 0 || Math.abs(v - av) < 1e-9) return false; if (c.indexOf('/') >= 0 && /\/1$|\/0$/.test(c)) return false; return true; }
-    for (var i = 0; i < cands.length && out.length < 4; i++) { var c = String(cands[i]); if (ok(c)) { seen[c] = 1; out.push(c); } }
-    var g = 0;
-    while (out.length < 4 && g++ < 300) {
-      var c2;
-      if (a.indexOf('/') >= 0) { var p = a.split('/'); c2 = fr(+p[0] + R(-2, 3), +p[1] + pick([0, 0, 1, 2])); }
-      else { var n = +a; c2 = String(n + pick([-1, 1, 2, -2, 10, -10, 5]) * (n > 50 ? R(1, 3) : 1)); }
-      if (ok(c2)) { seen[c2] = 1; out.push(c2); }
+  // distractors: unique, positive, numerically different from the answer. The answer's rank among the four
+  // values is random (0..3 smaller options), so "pick the middle one" or "pick the smallest" never works.
+  function near(a, dir) {
+    if (a.indexOf('/') >= 0) {
+      var p = a.split('/'), n = +p[0], d = +p[1];
+      return Math.random() < 0.6 ? fr(n + dir * R(1, 3), d) : fr(n, d - dir * pick([1, 2]));
     }
+    var x = +a; return String(x + dir * pick([1, 2, 3, 10, 5, 9, 11]) * (x > 60 ? R(1, 2) : 1));
+  }
+  function finish(o, cands, lang) {
+    var a = o.a, av = val(a), seen = {}, lo = [], hi = []; seen[a] = 1;
+    function ok(c) { c = String(c); if (seen[c]) return false; var v = val(c); if (!isFinite(v) || v <= 0 || Math.abs(v - av) < 1e-9) return false; if (c.indexOf('/') >= 0 && /\/1$|\/0$/.test(c)) return false; if (c.length > 6) return false; return true; }
+    function add(c) { c = String(c); if (!ok(c)) return; seen[c] = 1; (val(c) < av ? lo : hi).push(c); }
+    cands = cands.slice(); for (var s = cands.length - 1; s > 0; s--) { var r = R(0, s), w = cands[s]; cands[s] = cands[r]; cands[r] = w; }
+    cands.forEach(add);
+    var want = R(0, 3), g = 0;
+    while (lo.length < want && g++ < 120) add(near(a, -1));
+    while (hi.length < 3 - want && g++ < 240) add(near(a, 1));
+    var nlo = Math.min(want, lo.length), out = [a].concat(lo.slice(0, nlo), hi.slice(0, 3 - nlo));
+    var rest = lo.slice(nlo).concat(hi.slice(3 - nlo)); while (out.length < 4 && rest.length) out.push(rest.shift());
+    while (out.length < 4 && g++ < 500) { var c2 = near(a, 1); if (ok(c2)) { seen[c2] = 1; out.push(c2); } }
     for (var k = out.length - 1; k > 0; k--) { var j = R(0, k), t = out[k]; out[k] = out[j]; out[j] = t; }
     o.opts = out; return o;
   }
@@ -43,7 +52,7 @@
       else if (l === 1) { x = R(14, 79); y = R(12, 99 - x < 12 ? 12 : 99 - x); }
       else { x = R(120, 780); y = R(110, 990 - x < 110 ? 110 : 990 - x); }
       var a = x + y;
-      return { q: x + ' + ' + y, a: String(a), c: [a + 1, a - 1, a + 10, a - 10, (x + y) % 10 === 0 ? a + 20 : a - 9], why: x + ' + ' + y + ' = ' + a };
+      return { q: x + ' + ' + y, a: String(a), c: [a + 1, a - 1, a + 10, a - 10, a + 2, a - 2, a + 11, a - 9], why: x + ' + ' + y + ' = ' + a };
     },
     sub: function (l, L) {
       var x, y;
@@ -51,7 +60,7 @@
       else if (l === 1) { x = R(31, 99); y = R(12, x - 5); }
       else { x = R(300, 999); y = R(120, x - 40); }
       var a = x - y;
-      return { q: x + ' ' + MIN + ' ' + y, a: String(a), c: [a + 1, a - 1, a + 10, a - 10, x + y], why: x + ' ' + MIN + ' ' + y + ' = ' + a + ' (' + L.check + ': ' + a + ' + ' + y + ' = ' + x + ')' };
+      return { q: x + ' ' + MIN + ' ' + y, a: String(a), c: [a + 1, a - 1, a + 10, a - 10, x + y, a + 2, a - 11], why: x + ' ' + MIN + ' ' + y + ' = ' + a + ' (' + L.check + ': ' + a + ' + ' + y + ' = ' + x + ')' };
     },
     mul: function (l, L) {
       var x, y;
@@ -137,13 +146,13 @@
         y = pick([20, 40, 50, 80, 200, 25]); p = pick([10, 20, 25, 40, 50, 60, 75, 30]);
         if ((p * y) % 100) { y = 100; }
         a = p * y / 100;
-        return { q: L.what + ' ' + a + ' ' + L.from + ' ' + y + '?', a: String(p), c: [a, p + 10, 100 - p, p * 2],
+        return { q: L.whatQ(a, y), a: String(p), c: [a, p + 10, 100 - p, p * 2],
           why: a + ' / ' + y + ' = ' + (a / y) + ' = ' + p + '%' };
       }
       p = pick([10, 20, 25, 15, 30, 40]); y = pick([40, 60, 80, 120, 200, 160, 240]);
       if ((p * y) % 100) y = 200;
       var off = p * y / 100; a = y - off;
-      return { q: L.price + ' ' + y + ', ' + L.sale + ' ' + p + '%. ' + L.newp, a: String(a), c: [off, y + off, y - p, a + 10],
+      return { q: L.saleQ(y, p), a: String(a), c: [off, y + off, y - p, a + 10],
         why: p + '% ' + L.of + ' ' + y + ' = ' + off + ', ' + y + ' ' + MIN + ' ' + off + ' = ' + a };
     },
     equations: function (l, L) {

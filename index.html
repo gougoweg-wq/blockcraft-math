@@ -147,6 +147,7 @@ html.rts-embed-root .title{font-size:clamp(40px,6vw,76px)}
 <body data-rts-fit-off="1">
 <canvas id="gl"></canvas>
 <div id="loading"><div data-i="loading">Загрузка мира</div><div class="lb"><i id="lbar"></i></div></div>
+<script>try{var q0=new URLSearchParams(location.search).get("lang"),s0=JSON.parse(localStorage.getItem("bcm-v2")||"{}");if(q0==="en"||(q0!=="ru"&&s0.lang==="en")){document.documentElement.lang="en";document.querySelector("#loading [data-i]").textContent="Loading the world"}}catch(e){}</script>
 <div id="nogl"><div data-i="noglT">Не получилось запустить 3D-графику</div><p data-i="noglP">Браузер не дал доступ к WebGL. Попробуй открыть игру в Chrome, Edge или Firefox и включить аппаратное ускорение в настройках браузера.</p></div>
 
 <div id="menu">

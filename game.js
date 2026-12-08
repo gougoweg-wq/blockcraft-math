@@ -19,7 +19,7 @@ var STR = {
     levels: ['Деревянная', 'Каменная', 'Железная'], levelsShort: ['лёгкий', 'средний', 'сложный'],
     biomes: ['Луг', 'Пустыня', 'Тундра'], needStars: 'нужно ★', best: 'Рекорд', stars: 'звёзд всего',
     qTitle: 'Задание', qWood: 'Поленница', qCoal: 'Угольная жила', qIron: 'Железная жила', qDia: 'Алмазная жила', qObs: 'Обсидиан', qHint: 'Подойди к руде с табличкой',
-    right: 'Верно!', wrongA: 'Не то. Ответ', craftBtn: 'Верстак [C]', tntBtn: 'TNT [E]',
+    right: 'Верно!', wrongA: 'Не то. Ответ:', craftBtn: 'Верстак [C]', tntBtn: 'TNT [E]',
     quest: 'Задачи', qRes: 'Добудь', log: 'брёвна', coal: 'уголь', iron: 'железо', diamond: 'алмазы', qTnt: 'Скрафти TNT на верстаке', qWalls: 'Взорви деревянную и каменную стены', qPick: 'Скрафти алмазную кирку', qObsT: 'Разбей обсидиан: 3 верных удара', qChest: 'Открой сундук',
     names: { log: 'Брёвна', coal: 'Уголь', iron: 'Железо', diamond: 'Алмаз', tnt: 'TNT', pick: 'Кирка' },
     rTnt: 'TNT', rPick: 'Алмазная кирка', craft: 'Скрафтить', crafted: 'Скрафчено',
@@ -32,13 +32,13 @@ var STR = {
     noTask: 'Здесь пока нет задания', done: 'Добыто' },
   en: { loading: 'Loading the world', noglT: '3D graphics could not start', noglP: 'The browser did not give access to WebGL. Open the game in Chrome, Edge or Firefox and turn on hardware acceleration in the browser settings.',
     sub: 'math in the mine', lead: 'Numbers are carved into the ore. Hit the block with the right answer and the whole vein breaks into loot. Gather coal and iron for TNT, blast the fortress walls, craft a diamond pickaxe and crack the chest.',
-    go: 'Dig', hTopic: 'Topic', hLevel: 'Pickaxe (difficulty)', hBiome: 'World', jump: 'Jump', bench: 'Workbench', close: 'Close (C)', pauseT: 'Paused', pauseP: 'The clock is stopped. Fuses are out.',
-    resume: 'Resume', menu: 'Menu', winT: 'Chest cracked', again: 'Play again',
+    go: 'Dig', hTopic: 'Topic', hLevel: 'Pickaxe (difficulty)', hBiome: 'World', jump: 'Jump', bench: 'Workbench', close: 'Close (C)', pauseT: 'Paused', pauseP: 'The clock is stopped. Fuses are on hold.',
+    resume: 'Resume', menu: 'Menu', winT: 'The chest is open!', again: 'Play again',
     topics: { add: 'Addition', sub: 'Subtraction', mul: 'Multiplication', div: 'Division', mixed: 'Mixed', fractions: 'Fractions', percent: 'Percent', equations: 'Equations' },
     levels: ['Wooden', 'Stone', 'Iron'], levelsShort: ['easy', 'medium', 'hard'],
     biomes: ['Meadow', 'Desert', 'Tundra'], needStars: 'need ★', best: 'Best', stars: 'stars total',
     qTitle: 'Task', qWood: 'Log pile', qCoal: 'Coal vein', qIron: 'Iron vein', qDia: 'Diamond vein', qObs: 'Obsidian', qHint: 'Walk up to an ore vein with a sign',
-    right: 'Correct!', wrongA: 'Not that one. Answer', craftBtn: 'Workbench [C]', tntBtn: 'TNT [E]',
+    right: 'Correct!', wrongA: 'Not quite. The answer is', craftBtn: 'Workbench [C]', tntBtn: 'TNT [E]',
     quest: 'Goals', qRes: 'Mine', log: 'logs', coal: 'coal', iron: 'iron', diamond: 'diamonds', qTnt: 'Craft TNT at the workbench', qWalls: 'Blast the wooden and the stone wall', qPick: 'Craft a diamond pickaxe', qObsT: 'Break the obsidian: 3 right hits', qChest: 'Open the chest',
     names: { log: 'Logs', coal: 'Coal', iron: 'Iron', diamond: 'Diamond', tnt: 'TNT', pick: 'Pickaxe' },
     rTnt: 'TNT', rPick: 'Diamond pickaxe', craft: 'Craft', crafted: 'Crafted',
@@ -47,7 +47,7 @@ var STR = {
     tTntObs: 'Obsidian ignores explosions. You need a diamond pickaxe.', tFuse: 'Fuse is lit! Step back!', tBoom: 'The wall is open!', tCrack: 'The brick cracked. One more TNT.', tKnock: 'The blast knocked you back!',
     tObsCrack: 'Crack! Left', tObsOpen: 'The obsidian crumbled! The chest is open.', tChestLocked: 'Break the obsidian first.', tLow: 'Switched to light graphics',
     tFree: 'Free cursor: drag the mouse to look. Click a block to hit it.', tCombo: 'streak bonus', streak: 'Streak',
-    winTxt: function (s) { return 'Right hits: ' + s.ok + ' of ' + s.total + '. Time ' + s.time + '.' + (s.rec ? ' New record!' : '') + (s.unlock ? ' New world unlocked: ' + s.unlock + '!' : '') + ' Inside: gold, diamonds and a map to the next mine.'; },
+    winTxt: function (s) { return 'Correct hits: ' + s.ok + ' of ' + s.total + '. Time ' + s.time + '.' + (s.rec ? ' New record!' : '') + (s.unlock ? ' New world unlocked: ' + s.unlock + '!' : '') + ' Inside: gold, diamonds and a map to the next mine.'; },
     noTask: 'No task here yet', done: 'Mined' }
 };
 var TOPICS = ['add', 'sub', 'mul', 'div', 'mixed', 'fractions', 'percent', 'equations'];
@@ -207,6 +207,11 @@ function buildVein(sx, sz, type) {
     for (var y = heightAt(x, z); y < h; y++) set(x, y, z, 'stone'); // fill gaps under slopes
     set(x, h + r, z, host);
   }
+  // flatten the ground in front down to the vein's foot so the bottom numbered block is never hidden behind a slope
+  for (var cc = -2; cc <= 2; cc++) for (var ff = 1; ff <= 3; ff++) {
+    var gx = sx + rx * cc + fx * ff, gz = sz + rz * cc + fz * ff, gh = heightAt(gx, gz);
+    if (gh > h) { for (var gy = h; gy < gh; gy++) set(gx, gy, gz, null); set(gx, h - 1, gz, 'grass'); }
+  }
   var v = { type: type, face: [fx, fz], labels: [], state: 'ready', task: null, center: new THREE.Vector3(sx + .5 + fx * .5, h + 1.5, sz + .5 + fz * .5), sign: null, flash: 0 };
   var cells = [[-1, 1], [0, 1], [1, 1], [0, 0]];
   for (var i = 0; i < cells.length; i++) {
@@ -260,8 +265,10 @@ function drawSign(v, text, sub, tone) {
   if (sub) { var s2 = 30; g.font = '700 ' + s2 + 'px "PT Sans", sans-serif'; while (g.measureText(sub).width > 490 && s2 > 14) { s2 -= 2; g.font = '700 ' + s2 + 'px "PT Sans", sans-serif'; } g.fillText(sub, 256, 98); }
   v.sign.tex.needsUpdate = true;
 }
+var RAMP_AT = 3; // right answers before the round leaves warm-up
 function newTask(v) {
-  var lvl = v.type === 'obsidian' ? Math.min(2, SAVE.sel.level + 1) : v.type === 'diamond' ? Math.min(2, SAVE.sel.level + (SAVE.sel.level === 0 ? 1 : 0)) : SAVE.sel.level;
+  var L0 = SAVE.sel.level, warm = stats.ok < RAMP_AT ? Math.max(0, L0 - 1) : L0;
+  var lvl = v.type === 'obsidian' ? Math.min(2, L0 + 1) : v.type === 'diamond' ? Math.max(warm, Math.min(2, L0 + (L0 === 0 ? 1 : 0))) : warm;
   var t = BCMath.make(SAVE.sel.topic, lvl, LANG); v.task = t; v.state = 'ready';
   for (var i = 0; i < v.labels.length; i++) drawLabel(v.labels[i], t.opts[i], null);
   if (v.sign) drawSign(v, t.show);
@@ -557,7 +564,7 @@ function showCard(v) {
   cardVein = v; cardState = st + v.task.show; card.classList.add('on'); card.classList.toggle('ok', st === 'ok'); card.classList.toggle('no', st === 'no');
   $('cardk').textContent = VEIN_NAME(v.type) + (v.type === 'obsidian' ? ' (' + v.hp + ')' : '');
   $('cardq').innerHTML = fracHTML(v.task.show);
-  $('cardw').innerHTML = st === 'no' ? S().wrongA + ': ' + fracHTML(v.task.a) + '. ' + fracHTML(v.task.why) : st === 'ok' ? S().right : '';
+  $('cardw').innerHTML = st === 'no' ? S().wrongA + ' ' + fracHTML(v.task.a) + '.<br>' + fracHTML(v.task.why) : st === 'ok' ? S().right : '';
 }
 
 // ---------- actions ----------
@@ -580,6 +587,7 @@ function answer(lab) {
   stats.total++;
   if (lab.value === v.task.a) {
     stats.ok++; combo++; setCombo(); v.state = 'right';
+    if (stats.ok === RAMP_AT && SAVE.sel.level > 0) veins.forEach(function (o) { if (o !== v && o.state === 'ready' && o.type !== 'obsidian' && o.center.distanceTo(camera.position) > 9) newTask(o); });
     hitStop = .085; shake = Math.max(shake, .22); sfx.hit(); sfx.ok(combo);
     drawLabel(lab, lab.value, 'ok'); if (v.sign) drawSign(v, v.task.show.replace('?', v.task.a), S().right, 'ok');
     var rid = roundId;
@@ -713,9 +721,9 @@ function drawPreview(v) { // menu world: show a sample task so the veins look al
 function startGame(fromClick) {
   if (biome !== SAVE.sel.biome) { biome = SAVE.sel.biome; paintBiome(biome); }
   roundId++; disposeVeins(); buildWorld(); rebuild();
-  veins.forEach(newTask);
+  stats = { ok: 0, total: 0 }; veins.forEach(newTask);
   inv = { log: 0, coal: 0, iron: 0, diamond: 0, tnt: 0, tntMade: 0, pick: false, got: { log: 0, coal: 0, iron: 0, diamond: 0 } };
-  stats = { ok: 0, total: 0 }; combo = 0; setCombo(); setPickTier(false);
+  combo = 0; setCombo(); setPickTier(false);
   P.x = CX + .5; P.y = BASE + .01; P.z = 3.5; P.vy = 0; P.yaw = Math.PI; P.pitch = -.12;
   tnts.forEach(function (t) { scene.remove(t.m); }); tnts = [];
   won = false; paused = false; uiOpen = false; started = true; t0 = performance.now();
