@@ -1,0 +1,9 @@
+{
+  "id": "blockcraft-math",
+  "title_ru": "BlockCraft: математика в шахте",
+  "title_en": "BlockCraft: Math in the Mine",
+  "topics": ["add", "sub", "mul", "div", "mixed", "fractions", "percent", "equations"],
+  "difficulties": ["easy", "medium", "hard"],
+  "thumbnail": "thumb.webp",
+  "entry": "index.html"
+}
